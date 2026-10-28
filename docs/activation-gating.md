@@ -247,8 +247,11 @@ boards have.
 
 ## Order of work
 
-1. The neuron with ReLU at 8 bits, then the activation and gate tables
-   (demo 1), on the 9K over the UART.
+1. The activation and gate tables (demo 1), on the 9K over the UART:
+   the unit is specified and checked as a circuit (`libs/Act`,
+   `act_unit`, 2026-10-27); its board top and sweep are the board
+   lane's ([handoff-act-9k.md](handoff-act-9k.md)). Then the neuron at
+   8 bits.
 2. The lane schedule and weight banks (demo 2 over the UART), then the
    SD card reader and the on-board benchmark.
 3. The camera on the 9K: SCCB, capture, shrink, then the classifier

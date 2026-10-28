@@ -107,6 +107,7 @@ implicit assignment rules.
 | Fixed | `counter` (one) |
 | Uart | `loopback` (one) |
 | Hex1000 | `hex1000` (the machine), `hex1000-board` (with the UART glue), both with `--memories` (two) |
+| Act | `act-unit` (the activation unit: its tables one ROM, a registered read) (one) |
 
 `just fit` gives each module's LUTs, flip-flops, ALUs, block RAM and
 multipliers on a Gowin GW1N against the Tang Nano 1K. The deeper

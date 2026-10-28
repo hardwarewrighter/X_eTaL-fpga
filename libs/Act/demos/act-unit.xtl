@@ -1,0 +1,22 @@
+#!/usr/bin/env xetal
+# The activation unit as the circuit runs it (the .xir twin beside
+# this, act-unit.xir): one query a clock, a function code f, an input x and
+# a gate g, the answer two clocks later (a ROM read, then the output
+# register). The queries sweep every input through codes 0 to 11 (the
+# GLU with the gate equal to the value, which is SiLU through the gate),
+# then the GLU with every gate and a scrambled value, then every 8-bit
+# code (x as its own code), then one empty query (0 0 0) that lets the
+# last answer out. Prints f, x and g (the circuit's streams), then y
+# after reset and after every clock, which the circuit must reproduce.
+# Run with "just demo-lib Act act-unit".
+"ac:" u_se< "Act"
+q := ac:Inputs
+v := ((128 + 11 + 37 * q) m_od 256) - 128        # a scrambled 8-bit value
+f := (r_avel o_\ 256 12 r_eshape o_ffsets 12) c_at (256 r_eshape 11) c_at q c_at 0
+x := (r_avel 12 256 r_eshape q) c_at v c_at q c_at 0
+g := (r_avel 12 256 r_eshape q) c_at q c_at v c_at 0
+f
+x
+g
+u:a_ct := ac:a_ct f
+0 0 c_at -1 d_rop x u:a_ct g

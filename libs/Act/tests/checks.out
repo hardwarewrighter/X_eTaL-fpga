@@ -1,0 +1,14 @@
+ok: every answer fits 8 bits
+ok: hard-tanh, hard-sigmoid, sigmoid, tanh in -1 to 1 (Q1.6)
+ok: every address in the ROM, 0 to 1279
+ok: the ROM at the address is codes 6 to 10
+ok: the GLU from the sigmoid's ROM word
+ok: codes 12 to 15 give 0
+ok: a code is read modulo 16
+ok: the tables are the functions
+ok: sigmoid, tanh and exp never fall
+ok: sigmoid(-x) is 1 - sigmoid(x)
+ok: tanh is odd
+ok: ReLU6 and hard-tanh clamp
+ok: leaky ReLU is the larger of q and q / 8 rounded down
+13 checks, all passed

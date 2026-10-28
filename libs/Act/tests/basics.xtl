@@ -1,0 +1,11 @@
+#!/usr/bin/env xetal
+# Act: the basics, each function at nine inputs from -8 to 7.9375
+# (Q4.4: -128 -64 -32 -16 0 16 32 64 127), one row per function code
+# 0 to 11 (the GLU with the gate equal to the value), then the codes
+# 12 to 15 and codes read modulo 16 (16, 17, -1). Run with
+# "just run-lib Act basics".
+"ac:" u_se< "Act"
+q := 19 9 r_eshape -128 -64 -32 -16 0 16 32 64 127
+codes := o_\ 9 19 r_eshape (o_ffsets 16) c_at 16 17 -1
+u:a_ct := ac:a_ct codes
+q u:a_ct q

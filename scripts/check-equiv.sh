@@ -14,10 +14,12 @@
 #   scripts/check-equiv.sh
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# Generated inputs are current: HEX1000's IR (scripts/gen-hex1000-xir.py)
-# and its ROM image (scripts/rom-hex.sh).
+# Generated inputs are current: HEX1000's IR (scripts/gen-hex1000-xir.py),
+# its ROM image (scripts/rom-hex.sh) and the activation unit's IR
+# (scripts/gen-act-xir.py).
 "$root/scripts/gen-hex1000-xir.py" --check
 "$root/scripts/rom-hex.sh" --check
+"$root/scripts/gen-act-xir.py" --check
 (cd "$root/components" && cargo build -q -p xetal-fpga-cli)
 tool="$root/target/debug/xetal-fpga"
 n=0; fail=0

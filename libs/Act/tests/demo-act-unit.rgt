@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run ../demos/act-unit.xtl"
+exit_code = 0

@@ -10,6 +10,10 @@ one, `docs` documentation, `plan` saga planning and reordering,
 `release` milestone release, `chore` agentrail bookkeeping (step
 complete, saga archive).
 
+## 2026-10-27
+
+- 21:45 `lib` libs/Act (`ac:`), demo 1 of docs/activation-gating.md started (sw step act-unit): the activation unit at 8 bits (Q4.4 in; ReLU, leaky ReLU, ReLU6, hard-tanh, hard-sigmoid as logic; sigmoid, tanh, SiLU, GELU, exp as tables rounded once from the float functions; a GLU gate), 13 checks on every input and code; its clocked twin act-unit.xir (scripts/gen-act-xir.py, in check-equiv) equal to the evaluator over 3585 queries; rtl/act-unit.v, module act_unit (140 LUTs, 20 flip-flops, 1 block RAM, 1 multiplier); docs/handoff-act-9k.md for the board lane; ask F15.
+
 ## 2026-10-23
 
 - 07:40 `docs` docs/activation-gating.md: X_eTaL and X_eTaL-libraries are refactoring and adding math, activation and gating functions; `nn:t_anh` and the others may move, and this repository uses them from the pinned commits, not copies.

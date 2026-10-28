@@ -1,0 +1,195 @@
+## Act: 8-bit activation and gating functions, the arithmetic of an activation unit
+## Import it with an alias of your choice: "ac:" u_se< "Act".
+## Put libs/Act/src on XETAL_PATH ("just path"); the reference is libs/Act/docs.
+## Names with l: are exported; the others are private to this file.
+##
+## What a neural network's activation unit computes once a neuron's sum
+## has been requantized to 8 bits (docs/activation-gating.md, demo 1).
+## Every input is an 8-bit Int in Q4.4, the value q / 16 (-8 to 7.9375).
+## Every result is an 8-bit Int: in Q4.4 for the unbounded functions
+## (identity, ReLU, leaky ReLU, ReLU6, SiLU, GELU, the GLU gate), in
+## Q1.6, the value q / 64 (1.0 is 64), for those bounded by 1 (hard-tanh,
+## hard-sigmoid, sigmoid, tanh, exp). The functions a few comparisons
+## and shifts compute are written as Ints; the smooth ones are tables,
+## each the float function at all 256 inputs rounded once (half up)
+## and saturated to 8 bits, so a table is exact for 8-bit inputs by
+## construction and the circuit's block RAM holds exactly Tables. The
+## unit, a_ct, takes a function code (Codes) and works item by item
+## on arrays of any shape.
+##
+## The float sigmoid and tanh are defined here from e_xp: neither
+## X_eTaL's base nor the libraries pinned here have them yet (ask F15
+## in docs/xetal-asks.md; X_eTaL-ML's nn:s_igmoid and nn:t_anh may move
+## there).
+
+### Rounding to 8 bits
+
+## r_ound y: the nearest Int, a half rounded up (floor of y + 1/2).
+## >> "ac:" u_se< "Act"
+## >> ac:r_ound 2.5 -2.5 0.49
+## 3 -2 0
+l:r_ound := { y -> f_loor 0.5 + y }
+
+## s_at8 y: y clamped to the signed 8-bit range, -128 to 127.
+## >> "ac:" u_se< "Act"
+## >> ac:s_at8 300 -300 5
+## 127 -128 5
+l:s_at8 := { y -> -128 m_ax y m_in 127 }
+
+### Logic: comparisons and shifts
+
+## r_elu q: max(q, 0), Q4.4 in and out.
+## >> "ac:" u_se< "Act"
+## >> ac:r_elu -16 0 24
+## 0 0 24
+l:r_elu := { q -> 0 m_ax q }
+
+## l_eaky q: q when it is not negative, else q / 8 rounded down (an
+## arithmetic shift right by 3: a negative slope of 1/8), Q4.4.
+## >> "ac:" u_se< "Act"
+## >> ac:l_eaky -16 -1 24
+## -2 -1 24
+l:l_eaky := { q -> q + (q < 0) * (q d_iv 8) - q }
+
+## r_elu6 q: q clamped to 0 to 6 (96 in Q4.4).
+## >> "ac:" u_se< "Act"
+## >> ac:r_elu6 -16 24 127
+## 0 24 96
+l:r_elu6 := { q -> 0 m_ax q m_in 96 }
+
+## h_ardTanh q: q clamped to -1 to 1, Q4.4 in, Q1.6 out (-64 to 64).
+## >> "ac:" u_se< "Act"
+## >> ac:h_ardTanh -128 -8 0 8 127
+## -64 -32 0 32 64
+l:h_ardTanh := { q -> 4 * -16 m_ax q m_in 16 }
+
+## h_ardSigmoid q: x / 4 + 1/2 clamped to 0 to 1 (the slope of the
+## sigmoid at 0), Q4.4 in, Q1.6 out: q + 32 clamped to 0 to 64.
+## >> "ac:" u_se< "Act"
+## >> ac:h_ardSigmoid -128 -16 0 16 127
+## 0 16 32 48 64
+l:h_ardSigmoid := { q -> 32 + -32 m_ax q m_in 32 }
+
+### Tables: the float function at the 256 inputs, rounded once
+
+## f_sigmoid x: the float sigmoid, 1 / (1 + e^-x).
+## >> "ac:" u_se< "Act"
+## >> ac:f_sigmoid 0
+## 0.5
+l:f_sigmoid := { x -> 1 / 1 + e_xp n_eg x }
+
+## f_tanh x: the float tanh, (e^2x - 1) / (e^2x + 1).
+## >> "ac:" u_se< "Act"
+## >> ac:f_tanh 0
+## 0.0
+l:f_tanh := { x ->
+  e := e_xp 2 * x
+  (e - 1) / e + 1
+}
+
+## f_gelu x: the float GELU in its tanh form (PyTorch's
+## approximate="tanh"), x / 2 (1 + tanh(sqrt(2/pi) (x + 0.044715 x^3))).
+## >> "ac:" u_se< "Act"
+## >> ac:f_gelu 0
+## 0.0
+l:f_gelu := { x -> 0.5 * x * 1 + l:f_tanh ((2 / p_i @) ^ 0.5) * x + 0.044715 * x ^ 3 }
+
+## s_igmoid q: the sigmoid, Q4.4 in, Q1.6 out (0 to 64).
+## >> "ac:" u_se< "Act"
+## >> ac:s_igmoid -128 -16 0 16 127
+## 0 17 32 47 64
+l:s_igmoid := { q -> l:s_at8 l:r_ound 64 * l:f_sigmoid q / 16 }
+
+## t_anh q: tanh, Q4.4 in, Q1.6 out (-64 to 64).
+## >> "ac:" u_se< "Act"
+## >> ac:t_anh -128 -16 0 16 127
+## -64 -49 0 49 64
+l:t_anh := { q -> l:s_at8 l:r_ound 64 * l:f_tanh q / 16 }
+
+## s_ilu q: SiLU, x times the sigmoid of x, Q4.4 in and out.
+## >> "ac:" u_se< "Act"
+## >> ac:s_ilu -128 -16 0 16 127
+## 0 -4 0 12 127
+l:s_ilu := { q ->
+  x := q / 16
+  l:s_at8 l:r_ound 16 * x * l:f_sigmoid x
+}
+
+## g_elu q: GELU (the tanh form), Q4.4 in and out.
+## >> "ac:" u_se< "Act"
+## >> ac:g_elu -128 -16 0 16 127
+## 0 -3 0 13 127
+l:g_elu := { q -> l:s_at8 l:r_ound 16 * l:f_gelu q / 16 }
+
+## e_xp8 q: e^x, Q4.4 in, Q1.6 out, saturated at 127 (above x = 0.69):
+## for a softmax, whose inputs are x minus the largest, never above 0.
+## >> "ac:" u_se< "Act"
+## >> ac:e_xp8 -128 -16 0 16
+## 0 24 64 127
+l:e_xp8 := { q -> l:s_at8 l:r_ound 64 * e_xp q / 16 }
+
+## Inputs: the 256 inputs, -128 to 127, in table order.
+## >> "ac:" u_se< "Act"
+## >> 3 t_ake ac:Inputs
+## -128 -127 -126
+l:Inputs := (o_ffsets 256) - 128
+
+## Tables: the five tables as one ROM of 1280 bytes, 256 each in input
+## order: sigmoid, tanh, SiLU, GELU, exp (codes 6 to 10); the
+## activation unit's block RAM.
+## >> "ac:" u_se< "Act"
+## >> s_hape ac:Tables
+## 1280
+l:Tables := (l:s_igmoid l:Inputs) c_at (l:t_anh l:Inputs) c_at (l:s_ilu l:Inputs) c_at (l:g_elu l:Inputs) c_at l:e_xp8 l:Inputs
+
+### Gating
+
+## v g_lu g: the gated value v * sigmoid(g) (a GLU lane), v and g in
+## Q4.4, the sigmoid from its table (Q1.6), the product rounded half up
+## back to Q4.4: (v * s_igmoid g + 32) / 64 rounded down (an add and an
+## arithmetic shift right by 6; it always fits 8 bits).
+## >> "ac:" u_se< "Act"
+## >> 64 64 -128 ac:g_lu 127 0 127
+## 64 32 -128
+l:g_lu := { v g -> ((v * l:s_igmoid g) + 32) d_iv 64 }
+
+### The unit
+
+## Codes: the function codes, 0 to 11, in order: identity, ReLU,
+## leaky ReLU, ReLU6, hard-tanh, hard-sigmoid, sigmoid, tanh, SiLU,
+## GELU, exp, GLU. Codes 12 to 15 give 0; a code is read modulo 16 (its
+## low four bits).
+## >> "ac:" u_se< "Act"
+## >> t_ally ac:Codes
+## 12
+l:Codes := "identity" "relu" "leaky" "relu6" "hardtanh" "hardsigmoid" "sigmoid" "tanh" "silu" "gelu" "exp" "glu"
+
+## f a_ct x g: the activation unit's answer for function code f, input
+## x and gate g (g is used by the GLU only, as the gate, x as the
+## value), item by item. Bind the code: u:s_ig := ac:a_ct 6, then x u:s_ig 0.
+## >> "ac:" u_se< "Act"
+## >> u:r_elu := ac:a_ct 1
+## >> -16 16 u:r_elu 0
+## 0 16
+## >> u:a_ct := ac:a_ct 0 1 2 3 4 5 6 7 8 9 10 11 12
+## >> 16 u:a_ct 16
+## 16 16 16 16 64 48 47 49 12 13 127 12 0
+l:a_ct := { f x g ->
+  c := f m_od 16
+  (x * c = 0) + ((l:r_elu x) * c = 1) + ((l:l_eaky x) * c = 2) + ((l:r_elu6 x) * c = 3) + ((l:h_ardTanh x) * c = 4) + ((l:h_ardSigmoid x) * c = 5) + ((l:s_igmoid x) * c = 6) + ((l:t_anh x) * c = 7) + ((l:s_ilu x) * c = 8) + ((l:g_elu x) * c = 9) + ((l:e_xp8 x) * c = 10) + (x l:g_lu g) * c = 11
+}
+
+## a_ddress f x g: the ROM address the circuit reads for code f: 256
+## times the table's number (codes 6 to 10 are tables 0 to 4; other
+## codes count as table 0) plus 128 and the index, g for the GLU (its
+## gate's sigmoid), x otherwise. Tables at it is the unit's answer for
+## codes 6 to 10; the other codes ignore the word read.
+## >> "ac:" u_se< "Act"
+## >> u:a_ddr := ac:a_ddress 6 7 10 11 0
+## >> -128 0 127 0 5 u:a_ddr 0 0 0 -128 0
+## 0 384 1279 0 133
+l:a_ddress := { f x g ->
+  c := f m_od 16
+  b := (c - 6) * 256 * (c >= 6) & c <= 10
+  b + 128 + (x * c != 11) + g * c = 11
+}

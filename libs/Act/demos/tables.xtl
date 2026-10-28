@@ -1,0 +1,18 @@
+#!/usr/bin/env xetal
+# The activation unit's ROM: the five tables, a row each in input order
+# (-128 to 127): sigmoid, tanh, SiLU, GELU, exp (codes 6 to 10, in
+# ac:Tables' order), then each table's largest distance from its float
+# function, scaled to output steps (64 or 16 a unit) and clamped to 8
+# bits (exp, SiLU and GELU saturate at their top): at most one half,
+# the rounding alone. The
+# circuit's block RAM holds these words (scripts/gen-act-xir.py). Run
+# with "just demo-lib Act tables".
+"ac:" u_se< "Act"
+t := 5 256 r_eshape ac:Tables
+t
+x := ac:Inputs / 16
+s := 64.0 64.0 16.0 16.0 64.0
+f := 5 256 r_eshape (ac:f_sigmoid x) c_at (ac:f_tanh x) c_at (x * ac:f_sigmoid x) c_at (ac:f_gelu x) c_at e_xp x
+e := -128.0 m_ax 127.0 m_in f * o_\ 256 5 r_eshape s
+m := '{ a b -> a m_ax b } r_/ o_\ a_bs (f_loat t) - e
+(f_loor 0.5 + 1000 * m) / 1000

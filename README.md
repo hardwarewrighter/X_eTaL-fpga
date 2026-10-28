@@ -61,6 +61,7 @@ array program to describe the hardware itself.
 | `libs/Uart/` | a serial port as step functions (`ua:`): a transmitter, a receiver, and the two looped back; the clocks per bit as schedule data |
 | `libs/Hex1000/` | HEX1000 itself (`hx:`): the machine's state as a tuple, one instruction as a pure step, a run harness and an assembler |
 | `libs/Radix/` | an eight-digit calculator in any radix (`rx:`): the specification HEX1000's ROM program must meet, key for key |
+| `libs/Act/` | an 8-bit activation unit (`ac:`): ReLU, leaky ReLU, ReLU6, hard-tanh, hard-sigmoid as logic; sigmoid, tanh, SiLU, GELU, exp as tables; a GLU gate; its circuit `act_unit` ([reference](libs/Act/docs/README.md)) |
 | `libs/Datapath/` | the vector examples at a stated width (`dp:`): add, saxpy, threshold, the reduction tree, the acceptance pipeline; its demos are the programs the circuits realize |
 | `components/xir/` | the provisional accelerator IR (typed values with widths and shapes, elementwise maps, select, reductions, later registers and state), its text form and a reference interpreter |
 | `components/rtl/` | the netlist, the lanes schedule and the reduction tree, the cycle simulator, the Verilog-2005 emitter and testbenches |
@@ -93,9 +94,13 @@ twins go when X_eTaL's lowering lands.
 ## Status
 
 The X_eTaL evaluator, XIR interpreter and netlist simulator agree on
-all existing circuit examples. All 18 pinned Verilog circuits pass
+all existing circuit examples. All 20 pinned Verilog circuits pass
 Icarus simulation, Verilator lint and Yosys synthesis. HEX1000 runs
-in software and on the attached Tang Nano 9K over USB UART.
+in software and on the attached Tang Nano 9K over USB UART. The
+activation unit (`libs/Act`, demo 1 of
+[activation-gating.md](docs/activation-gating.md)) is checked against
+X_eTaL in simulation; its 9K top and serial sweep are the board
+lane's next ([handoff-act-9k.md](docs/handoff-act-9k.md)).
 
 ### Actual Nano 9K results (2026-10-14)
 
@@ -238,6 +243,9 @@ just demo-lib Hex1000 counter                      # HEX1000 counting on its out
 just demo-lib Hex1000 keys                         # HEX1000 reading keys and storing them in RAM
 just demo-lib Hex1000 calc                         # HEX1000 calculating: screens, and instructions taken
 just demo-lib Hex1000 listing                      # its calculator program, page by page in the ROM
+just demo-lib Act tables                           # the activation unit's five tables, and their error
+just run-lib Act basics                            # every function code at nine inputs
+just fit act-unit                                  # the unit's LUTs, flip-flops, block RAM, multiplier
 ```
 
 ## Libraries and examples
@@ -290,6 +298,10 @@ enabled for the repository (it is private for now).
   resources, processors, software
 - [`docs/tuple-plan.md`](docs/tuple-plan.md) -- where tuples are used,
   how they map to registers, the gaps and who fixes them
+- [`docs/activation-gating.md`](docs/activation-gating.md) -- activation
+  and gating functions on the Tang boards: the data paths, the demos;
+  [`docs/handoff-act-9k.md`](docs/handoff-act-9k.md) -- demo 1's board
+  top and sweep for the board lane
 - [`docs/xetal-asks.md`](docs/xetal-asks.md) -- what this repo needs
   from X_eTaL; the blockers first
 - `docs/research7.txt` -- the planning conversation (archival, not

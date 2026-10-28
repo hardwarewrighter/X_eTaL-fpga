@@ -1,0 +1,21 @@
+l:r_ound : Float -> Int
+l:s_at8 : Num a => a -> a
+l:r_elu : Num a => a -> a
+l:l_eaky : Int -> Int
+l:r_elu6 : Num a => a -> a
+l:h_ardTanh : Num a => a -> a
+l:h_ardSigmoid : Num a => a -> a
+l:f_sigmoid : Num a => a -> Float
+l:f_tanh : Num a => a -> Float
+l:f_gelu : Float -> Float
+l:s_igmoid : Num a => a -> Int
+l:t_anh : Num a => a -> Int
+l:s_ilu : Num a => a -> Int
+l:g_elu : Num a => a -> Int
+l:e_xp8 : Num a => a -> Int
+l:Inputs : Int
+l:Tables : Int
+l:g_lu : Num a => Int -> a -> Int
+l:Codes : Box Char
+l:a_ct : Num a => Int -> Int -> a -> Int
+l:a_ddress : Int -> Int -> Int -> Int
