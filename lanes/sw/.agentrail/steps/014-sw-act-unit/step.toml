@@ -1,8 +1,9 @@
 number = 14
 slug = "sw-act-unit"
-status = "in-progress"
+status = "completed"
 description = "Demo 1 of docs/activation-gating.md, started (asked by the user 2026-10-23; t..."
 role = "production"
 context_files = []
 created_at = "2026-10-23T12:05:31"
-commits = []
+completed_at = "2026-10-27T21:59:16"
+commits = ["e1fe025ec31788d8ddc5b83a48d265fa2bf1a411"]

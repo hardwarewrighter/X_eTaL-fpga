@@ -1,0 +1,1 @@
+libs/Act activation unit specified in X_eTaL (12 codes, tables, GLU), checked; act-unit.xir twin equal to evaluator over 3585 queries; act_unit Verilog 140 LUTs/1 BSRAM/1 MULT; docs/handoff-act-9k.md for the board lane; ask F15
