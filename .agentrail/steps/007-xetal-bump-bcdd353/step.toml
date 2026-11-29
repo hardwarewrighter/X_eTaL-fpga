@@ -1,0 +1,12 @@
+number = 7
+slug = "xetal-bump-bcdd353"
+status = "completed"
+description = "the user (2026-11-29): move the pinned X_eTaL to bcdd3530491d7277014cd650c65f..."
+role = "production"
+context_files = []
+created_at = "2026-11-29T18:49:16"
+completed_at = "2026-11-29T18:49:24"
+commits = [
+    "a35aaabc15a0834cb1d22352ec28cc39dbe272e8",
+    "9d6e4438ed4ff79b92779b158e0a41368fe934ad",
+]

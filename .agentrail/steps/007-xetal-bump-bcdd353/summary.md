@@ -1,0 +1,1 @@
+X_eTaL pinned at bcdd353 from d284a8c (a35aaab): Hex1000 errors.err (new diagnostic layout) and types.out (T10 Int) re-blessed after review; F15 marked landed in part (9d6e443). Gate green except environment (doc-site HOME=/root check, no yosys/verilator/iverilog). LOCAL-ONLY: push to hardwarewrighter refused for this session; bundle handed to the user.
