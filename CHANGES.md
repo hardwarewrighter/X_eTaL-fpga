@@ -10,6 +10,10 @@ one, `docs` documentation, `plan` saga planning and reordering,
 `release` milestone release, `chore` agentrail bookkeeping (step
 complete, saga archive).
 
+## 2026-11-29
+
+- 11:48 `build` X_eTaL pinned at bcdd353 (2026-11-29, main), from d284a8c, 382 commits. Two Hex1000 baselines re-blessed after review: errors.err (the `[]P_ANIC` error is now a diagnostic with the source line, a caret and the calling line) and types.out (`l:g_lue` and `l:b_oard` return Int where a comparison number was `Num b, Truthy b`, X_eTaL T10). Every other baseline, doc test, equivalence check and the Verilog unchanged.
+
 ## 2026-10-27
 
 - 21:45 `lib` libs/Act (`ac:`), demo 1 of docs/activation-gating.md started (sw step act-unit): the activation unit at 8 bits (Q4.4 in; ReLU, leaky ReLU, ReLU6, hard-tanh, hard-sigmoid as logic; sigmoid, tanh, SiLU, GELU, exp as tables rounded once from the float functions; a GLU gate), 13 checks on every input and code; its clocked twin act-unit.xir (scripts/gen-act-xir.py, in check-equiv) equal to the evaluator over 3585 queries; rtl/act-unit.v, module act_unit (140 LUTs, 20 flip-flops, 1 block RAM, 1 multiplier); docs/handoff-act-9k.md for the board lane; ask F15.

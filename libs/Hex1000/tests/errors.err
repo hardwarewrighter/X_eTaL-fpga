@@ -1,1 +1,9 @@
-error[panic]: line 2: unknown instruction FOO at ../src/Hex1000.xtl:332:28
+error[panic]: line 2: unknown instruction FOO
+   --> ../src/Hex1000.xtl:332:28
+    |
+332 |   kind >= t_ally l:Names ? []P_ANIC where c_at "unknown instruction " c_at word
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: errors.xtl:6:8
+    |
+  6 | t_ally hx:a_ssemble "CLA\nFOO 3"
+    |        ------------------------- called from the program here
