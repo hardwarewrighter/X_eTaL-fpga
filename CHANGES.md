@@ -12,6 +12,8 @@ complete, saga archive).
 
 ## 2026-11-29
 
+- 11:50 `docs` Asks re-checked at bcdd353: F15 landed in part (`t_anh` and `e_rf` are built-ins; sigmoid, SiLU and GELU stay one-line library definitions); `libs/Act` keeps its own definitions until a step re-checks the tables. The others still hold.
+
 - 11:48 `build` X_eTaL pinned at bcdd353 (2026-11-29, main), from d284a8c, 382 commits. Two Hex1000 baselines re-blessed after review: errors.err (the `[]P_ANIC` error is now a diagnostic with the source line, a caret and the calling line) and types.out (`l:g_lue` and `l:b_oard` return Int where a comparison number was `Num b, Truthy b`, X_eTaL T10). Every other baseline, doc test, equivalence check and the Verilog unchanged.
 
 ## 2026-10-27
