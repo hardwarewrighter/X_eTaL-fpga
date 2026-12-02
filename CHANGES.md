@@ -12,6 +12,7 @@ complete, saga archive).
 
 ## 2026-12-02
 
+- 12:54 `docs` README: a link to the Deep Learning blog series (https://blog.softwarewrighter.com/series/#deep-learning), research papers reproduced and analyzed in X_eTaL (the user).
 - 12:00 `plan` docs/moe-vit.md and Saga 7 (fpga-moe) in docs/plan.md: the FPGA half of a small UbiMoE (arXiv 2502.05602) with X_eTaL-ML: the linear kernel with round-robin dispatch, the one-pass attention PE, double buffers, the cost table; the whole model fits the 9K; what this repository needs from X_eTaL-ML (integers specified, one-pass attention as the reference, no LayerNorm, pinned stage outputs).
 
 ## 2026-11-29

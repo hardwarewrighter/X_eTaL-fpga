@@ -4,6 +4,8 @@ X_eTaL programs as hardware.
 
 - **Live site:** <https://hardwarewrighter.github.io/X_eTaL-fpga/>
   (the libraries' documentation, the circuits, the pinned Verilog)
+- **Blog series:** [Deep Learning](https://blog.softwarewrighter.com/series/#deep-learning), research papers
+  reproduced and analyzed in X_eTaL
 - **HEX1000 in your browser:**
   <https://hardwarewrighter.github.io/X_eTaL-fpga/calc/>, the 4-bit
   calculator machine computing in X_eTaL (the same design runs on a
