@@ -10,6 +10,10 @@ one, `docs` documentation, `plan` saga planning and reordering,
 `release` milestone release, `chore` agentrail bookkeeping (step
 complete, saga archive).
 
+## 2026-12-02
+
+- 12:00 `plan` docs/moe-vit.md and Saga 7 (fpga-moe) in docs/plan.md: the FPGA half of a small UbiMoE (arXiv 2502.05602) with X_eTaL-ML: the linear kernel with round-robin dispatch, the one-pass attention PE, double buffers, the cost table; the whole model fits the 9K; what this repository needs from X_eTaL-ML (integers specified, one-pass attention as the reference, no LayerNorm, pinned stage outputs).
+
 ## 2026-11-29
 
 - 11:52 `chore` Saga step xetal-bump-bcdd353 added and closed.

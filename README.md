@@ -302,6 +302,9 @@ enabled for the repository (it is private for now).
   and gating functions on the Tang boards: the data paths, the demos;
   [`docs/handoff-act-9k.md`](docs/handoff-act-9k.md) -- demo 1's board
   top and sweep for the board lane
+- [`docs/moe-vit.md`](docs/moe-vit.md) -- a small mixture-of-experts
+  vision transformer (UbiMoE) on the Tang boards: the kernels, the
+  interface with X_eTaL-ML, the order (Saga 7)
 - [`docs/xetal-asks.md`](docs/xetal-asks.md) -- what this repo needs
   from X_eTaL; the blockers first
 - `docs/research7.txt` -- the planning conversation (archival, not

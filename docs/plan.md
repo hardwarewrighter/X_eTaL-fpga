@@ -253,6 +253,28 @@ The design for what follows (activation and gate tables, the SD card
 and camera data paths, the demos on the 9K and the Primer 20K) is in
 [activation-gating.md](activation-gating.md).
 
+### Saga 7 -- fpga-moe (after Saga 5; with X_eTaL-ML)
+
+Goal: a small mixture-of-experts vision transformer (UbiMoE, arXiv
+2502.05602, at Tang scale) as circuits, bit-exact with X_eTaL-ML's
+8-bit model, its cost model checked against measurement, the whole
+model on the Tang Nano 9K, then a 20K. Design, sizes and the interface
+with X_eTaL-ML: [moe-vit.md](moe-vit.md). X_eTaL-ML owns the model,
+its 8-bit reference, the one-pass attention and dispatch functions,
+and the cost model; this repository asks for them and pins them.
+
+| # | Step slug | Lane | Delivers |
+| - | --------- | ---- | -------- |
+| 1 | moe-asks | sw | the interface of moe-vit.md filed with X_eTaL-ML (integers specified, one-pass attention as the reference, no LayerNorm or a table form, pinned weights and stage outputs, Gowin resources in the cost model); nothing here waits on it until step 4 |
+| 2 | linear-kernel | sw | Saga 5's `matvec` grown into the reusable kernel: N_L units, weights broadcast from a block RAM bank, the tokens dealt round robin (loads differ by at most one), requantization and an optional `libs/Act` activation; specified in X_eTaL on random weights, twin, Verilog, `just fit` at 1, 2, 4, 8 units |
+| 3 | gate-router | sw | the gate (a linear kernel and a top-k with expert numbers) and the dispatch into each expert's token list; the experts run one after another, each its weight bank |
+| 4 | ml-pin | sw | X_eTaL-ML pinned (`XETAL_ML_COMMIT`, `just ml-pin`); its 8-bit model, weights and stage outputs on the path; the linear kernel and router checked against its gate and experts |
+| 5 | attn-pe | sw | the attention PE in X_eTaL-ML's one-pass integer form: a query in registers, keys and values streamed, the running max, sum and output, the exp and rescale tables (a 16-bit exp table), a sequential divider; 2 heads; equal to the reference's head outputs |
+| 6 | moe-model | sw | the double buffers and the controller; the whole model in the netlist simulator and iverilog, logits and expert choices equal to X_eTaL-ML's on its test images; clocks per image |
+| 7 | cost-table | sw | per kernel and unit count: LUTs, flip-flops, block RAMs, multipliers, clocks, and (from the board lane) placed resources and maximum clock, as data for X_eTaL-ML's cost model; predicted against measured in moe-vit.md |
+| 8 | moe-9k | board | the 9K top and serial protocol (64 pixel bytes in; logits, expert choices and clocks out), a handoff as for the activation unit; every test image equal byte for byte; resources, timing, a recording |
+| 9 | moe-20k | board | a GW2A-18 board in the board flow, the larger configuration the cost model chooses, the same checks |
+
 ### Saga 6 -- xetal-lowering (deferred: asks F1, F2, F3)
 
 Goal: the one-command demo, `xetal build --target verilog demo.xtl`,
