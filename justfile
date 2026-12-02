@@ -302,3 +302,8 @@ board-calc:
 board-calc-live-video:
     @mkdir -p work/tapes
     vhs boards/tangnano9k/hex1000-live.tape
+
+# CHANGES.md in the common form (the checker checks itself first)
+check-changes:
+    scripts/check-changes.py --self-test
+    scripts/check-changes.py

@@ -44,6 +44,8 @@ echo "fit: $(head -c 200 "$root/work/rtl/fit.txt" | grep -q SKIPPED && cat "$roo
 # American spellings only (the checker checks itself first).
 "$root/scripts/check-spelling.py" --self-test
 "$root/scripts/check-spelling.py"
+"$root/scripts/check-changes.py" --self-test
+"$root/scripts/check-changes.py"
 md=(README.md CHANGES.md docs/*.md)
 for f in libs/*/README.md libs/*/docs/README.md components/*/README.md boards/*/README.md; do [ -e "$f" ] && md+=("$f"); done
 for f in "${md[@]}"; do sw-markdown-checker -f "$f" >/dev/null || { sw-markdown-checker -f "$f"; exit 1; }; done

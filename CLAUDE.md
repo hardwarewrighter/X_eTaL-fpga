@@ -393,8 +393,11 @@ Read before working:
     are ASCII-only markdown (`sw-markdown-checker`). User-facing docs
     (README, library and component pages) say what and how;
     saga/step talk lives only in `docs/plan.md`.
-11. `CHANGES.md` gets a line for every commit (newest first, grouped
-    by day, Pacific time, a category), as in X_eTaL.
+11. `CHANGES.md` gets a line for every commit, newest first, grouped
+    by day (Pacific), each line beginning with its time and a category
+    (`- 14:05 \`feat\` ...`), the categories those its `Categories:`
+    paragraph lists; the gate checks the form (`scripts/check-changes.py`,
+    the same file in every X_eTaL repository; `just check-changes`).
 12. NEVER run `sw-install` unless the user explicitly asks.
 13. Work is committed directly to `main` and pushed (the user's
     choice); the feat/ -> pr/ branch handoff in the briefing above
