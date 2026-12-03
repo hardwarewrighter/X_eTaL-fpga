@@ -14,6 +14,7 @@ agentrail bookkeeping (step complete, saga archive).
 
 ## 2026-12-02
 
+- 18:12 `docs` CLAUDE.md: no compiler or clippy warnings before any commit or push (the user): fast checks before a commit and slow ones nightly, a test failure may be fixed forward, but `cargo build --all-targets` with no warnings and `cargo clippy --all-targets --all-features -- -D warnings` in every Rust workspace a change touches are never deferred; a warning is fixed, never silenced, and a new Rust release's warnings are fixed first.
 - 13:01 `build` CHANGES.md in the common form (the user: every repository keeps it the same way): untimed entries given their commit's Pacific time (from git blame) and moved to its day, each day's entries newest first, the header's wording shared; scripts/check-changes.py, the same file in every X_eTaL repository, in the gate and `just check-changes`; CLAUDE.md's rule says so
 - 12:54 `docs` README: a link to the Deep Learning blog series (https://blog.softwarewrighter.com/series/#deep-learning), research papers reproduced and analyzed in X_eTaL (the user).
 - 12:00 `plan` docs/moe-vit.md and Saga 7 (fpga-moe) in docs/plan.md: the FPGA half of a small UbiMoE (arXiv 2502.05602) with X_eTaL-ML: the linear kernel with round-robin dispatch, the one-pass attention PE, double buffers, the cost table; the whole model fits the 9K; what this repository needs from X_eTaL-ML (integers specified, one-pass attention as the reference, no LayerNorm, pinned stage outputs).
