@@ -265,7 +265,7 @@ and the cost model; this repository asks for them and pins them.
 
 | # | Step slug | Lane | Delivers |
 | - | --------- | ---- | -------- |
-| 1 | moe-asks | sw | the interface of moe-vit.md filed with X_eTaL-ML (integers specified, one-pass attention as the reference, no LayerNorm or a table form, pinned weights and stage outputs, Gowin resources in the cost model); nothing here waits on it until step 4 |
+| 1 | moe-asks | sw | the interface of moe-vit.md: its five needs answered by X_eTaL-ML's `docs/moe-vit-plan.md` (921824b, its Saga 9); the open points of moe-vit.md (the requantization product's width, the exp table's clamp, rounding negative quotients, the rescale's shift) filed in its `docs/fpga-asks.md`; nothing here waits on it until step 4 |
 | 2 | linear-kernel | sw | Saga 5's `matvec` grown into the reusable kernel: N_L units, weights broadcast from a block RAM bank, the tokens dealt round robin (loads differ by at most one), requantization and an optional `libs/Act` activation; specified in X_eTaL on random weights, twin, Verilog, `just fit` at 1, 2, 4, 8 units |
 | 3 | gate-router | sw | the gate (a linear kernel and a top-k with expert numbers) and the dispatch into each expert's token list; the experts run one after another, each its weight bank |
 | 4 | ml-pin | sw | X_eTaL-ML pinned (`XETAL_ML_COMMIT`, `just ml-pin`); its 8-bit model, weights and stage outputs on the path; the linear kernel and router checked against its gate and experts |

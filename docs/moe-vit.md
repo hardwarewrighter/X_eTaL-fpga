@@ -127,6 +127,41 @@ change X_eTaL-ML):
    x 18 multipliers, 18 Kbit block RAMs, LUT4s) and this repository's
    measured per-kernel costs (below).
 
+**Answered (2026-12-03).** X_eTaL-ML's `docs/moe-vit-plan.md`
+(commit 921824b, its Saga 9, moe-vit, proposed after its Saga 8)
+plans all five, and further asks go to its `docs/fpga-asks.md`:
+
+| # | Their answer | Their step | Waited on here by |
+| - | ------------ | ---------- | ----------------- |
+| 1 | a library `libs/Int8`: `r_equant (m, s) acc` = `sat8((acc * m + 2^(s-1)) >> s)`, `s_at`, `w_rap32`, `t_opk` (ties to the lower expert number) | 3 int-lib | 2 linear-kernel, 3 gate-router (the format) |
+| 2 | `o_nline`, the integer one-pass attention, as the reference; `t_woPass` kept only to show they differ; an exp table `exp(d / 2^f)` for d in -255..0, 16-bit, 2^15 at 0; one division per output, rounding half up | 2 online-softmax, 3 int-lib | 5 attn-pe |
+| 3 | trained without a norm first; RMSNorm with a 256-entry reciprocal-square-root table only if accuracy needs it | 5 moe-vit-train | 6 moe-model |
+| 4 | `demos/moe-vit/data/int8/`: Int text files, one per array and per stage (the embedding, each head, the gate's scores and choices, the dispatch, each expert, the logits), with a README | 6 moe-vit | 4 ml-pin |
+| 5 | `cost.xtl` in Gowin terms (20 and 48 multipliers, 26 and 46 block RAMs, LUT4s), an exhaustive search and the paper's binary search; predicted against this repository's measured table | 7 cost-model, 8 cost-measured | they wait on 7 cost-table |
+
+Their model keeps the sizes above: MNIST's center 24 x 24 averaged in
+3 x 3 blocks to 8 x 8, ReLU experts, a load-balancing loss. Their
+fallback, if 2 x 2 patches of 8 x 8 train poorly, is 4 x 4 patches of
+a 16 x 16 image; the estimates here then change with it.
+
+Points to settle with them (step 1, moe-asks, filed in their
+`docs/fpga-asks.md`):
+
+- **The requantization product's width.** `acc * m` with a 32-bit
+  `acc` overflows 32 bits unless `m` is bounded; the circuit needs the
+  bound on `m` (or a stated product width, such as 48 bits) and
+  whether the product wraps or is checked to stay in range.
+- **The exp table's clamp.** A score difference below -255 (scores
+  wider than 8 bits, which their own to-verify names): the table's
+  last word or 0, and `f`, the fraction bits of d.
+- **Rounding half up for negative quotients.** The weighted values are
+  signed, so the final division's rule needs stating for a negative
+  numerator: half toward plus infinity, `floor((2n + d) / (2d))`, is
+  assumed, as `libs/Act`.
+- **The rescale's shift and width.** The sum and the output multiplied
+  by a 16-bit table word and shifted back: the shift (15 is assumed),
+  its rounding, and the widths of the running sum and output.
+
 This repository pins X_eTaL-ML as it pins X_eTaL-libraries (an
 `XETAL_ML_COMMIT`, `just ml-pin`, the library on `XETAL_PATH`), moved
 only between steps.

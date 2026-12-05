@@ -12,6 +12,10 @@ one, `docs` documentation, `plan` saga planning and reordering,
 `perf` speed, measured, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive).
 
+## 2026-12-05
+
+- 08:56 `plan` docs/moe-vit.md: X_eTaL-ML answered the five needs (its docs/moe-vit-plan.md, 921824b, Saga 9): each answer with its step and the step here that waits on it; four points still to settle (the requantization product's width, the exp table's clamp, rounding negative quotients, the rescale's shift), for Saga 7 step 1. docs/plan.md step 1 says so.
+
 ## 2026-12-02
 
 - 19:48 `build` Rust pinned at 1.100.1 in rust-toolchain.toml (with rustfmt, clippy and the wasm32 target; the user, as in X_eTaL), so every machine and agent builds and lints with one version. `just warnings` (scripts/check-warnings.sh) runs the two never-deferred checks, a warning-free `cargo build --all-targets` and `cargo clippy --all-targets --all-features -- -D warnings`, in every Cargo workspace or those named; `just toolchain-bump [VERSION]` (scripts/toolchain-bump.sh) moves the pin after `rustup update` and runs the check. docs/toolchain.md says how; CLAUDE.md points to it. `just warnings` passes. web/hex1000/Cargo.lock had not followed the pin to bcdd353: cargo adds X_eTaL's newer crates (xetal-assemble, -range, -window and others) and libm; the pinned clone is unchanged.
